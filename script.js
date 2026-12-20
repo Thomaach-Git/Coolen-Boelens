@@ -79,11 +79,25 @@ function toon(items) {
     .forEach(p => lijst.appendChild(maakKaart(p)));
 }
 
-toon(PRODUCTEN);
+function melding(tekst) {
+  lijst.innerHTML = "";
+  const p = document.createElement("p");
+  p.className = "melding";
+  p.textContent = tekst;
+  lijst.appendChild(p);
+}
 
 if (SHEET_URL) {
-  fetch(SHEET_URL)
-    .then(r => r.text())
-    .then(t => toon(leesCsv(t)))
-    .catch(() => { /* bij een fout blijft de lijst uit producten.js staan */ });
+  // Geen vaste lijst tonen: enkel wat in het sheet staat
+  melding("Producten laden...");
+  fetch(SHEET_URL, { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => {
+      const items = leesCsv(t).filter(p => p.naam && (p.beschikbaar || "ja").toLowerCase() !== "nee");
+      if (items.length) toon(items);
+      else melding("Er zijn momenteel geen producten beschikbaar. Contacteer ons gerust voor meer info.");
+    })
+    .catch(() => melding("De producten konden niet geladen worden. Bel of mail ons gerust, we helpen je graag verder."));
+} else {
+  toon(PRODUCTEN);
 }
