@@ -26,9 +26,17 @@ function leesCsv(tekst) {
   return rijen.map(r => Object.fromEntries(kop.map((k, i) => [k, (r[i] || "").trim()])));
 }
 
+// Zet een Google Drive-deellink om naar een afbeelding die op de site werkt
+function fotoLink(url) {
+  url = (url || "").trim();
+  const m = url.match(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]+)/i);
+  return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000" : url;
+}
+
 function maakKaart(p) {
   const kaart = document.createElement("article");
   kaart.className = "kaart";
+  p.foto = fotoLink(p.foto);
 
   // Alleen eigen afbeeldingen (images/...) of https-links toestaan
   const fotoOk = /^(https:\/\/|images\/)/i.test(p.foto || "");
